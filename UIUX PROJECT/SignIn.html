@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gray-160">
+  <div class="bg-gray-200 rounded-2xl shadow-2xl w-full max-w-md p-8 ">
+    
+    <h2 class="text-3xl font-bold text-center mb-6 text-[#022859]">
+      Welcome Back
+    </h2>
+
+    <form class="space-y-5" onsubmit="login(event)">
+
+      <!-- Email -->
+      <div>
+        <label class="block mb-1 font-semibold text-[#022859]">Email</label>
+        <input type="email" placeholder="Enter your email" id="loginEmail"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#626B73] text-[#73654C] font-semibold">
+        <span id="emailError"></span><br>
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label class="block mb-1 font-semibold text-[#022859]">Password</label>
+        <input type="password" placeholder="Enter your password" id="loginPassword"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#626B73]">
+        <span id="passwordError"></span><br>
+      </div>
+
+      <!-- Remember + Forgot -->
+      <div class="flex items-center justify-between text-sm">
+        <label class="flex items-center gap-2 text-[#022859] font-bold">
+          <input type="checkbox" class="accent-[#626B73]">
+          Remember me
+        </label>
+        <a href="#" class="text-[#73654C] hover:underline">Forgot password?</a>
+      </div>
+
+      <!-- sign in -->
+      <button type="submit" onclick="openChild()"
+        class="w-full py-3 rounded-lg bg-[#022859] text-white font-bold hover:bg-[#809BBF] transition">
+        Login
+      </button>
+
+      <!-- Register -->
+      <p class="text-center text-sm text-[#022859]">
+        Don't have an account?
+        <a href="SignUp.html" class="text-[#73654C] font-semibold hover:underline">Sign up</a>
+      </p>
+
+    </form>
+  </div>
+  <script src="tailwind.config.js"></script>
+  <script src="login.js" ></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+<!-- h-screen bg-[linear-gradient(135deg,#FF7E90,#E1A7BD,#D699C2)] -->
+
+

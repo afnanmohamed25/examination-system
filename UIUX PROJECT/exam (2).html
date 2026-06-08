@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Exam</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css"/>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    /* animation between questions */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(-30px); }
+    }
+    .slide-in  { animation: fadeSlideIn  0.3s ease forwards; }
+    .slide-out { animation: fadeSlideOut 0.3s ease forwards; }
+
+    /* timer warning pulse */
+    @keyframes pulse-red {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.6; }
+    }
+    .timer-warning { animation: pulse-red 1s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[#B4C4D9] text-[#022859] min-h-screen py-10 px-4">
+
+  <!-- Top Bar -->
+  <div id="topBar" class="flex flex-col items-center mb-4">
+    <h3 id="questionIndicator" class="mb-2 text-sm font-semibold text-[#022859]"></h3>
+
+    <!-- Progress Bar -->
+    <div class="w-full max-w-md mb-4 bg-white/40 rounded-full h-3 overflow-hidden">
+      <div id="progressBar" class="h-3 rounded-full bg-[#09637E] transition-all duration-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Timer -->
+    <div class="mb-2 flex gap-2 items-center">
+      <div id="timerBox" class="flex gap-2 items-center bg-[#09637E] text-white rounded-xl px-5 py-2">
+        <div class="flex flex-col items-center min-w-[40px]">
+          <span id="minutes" class="font-mono text-3xl font-bold leading-none">30</span>
+          <span class="text-xs mt-1 opacity-80">min</span>
+        </div>
+        <span class="text-2xl font-bold opacity-60">:</span>
+        <div class="flex flex-col items-center min-w-[40px]">
+          <span id="seconds" class="font-mono text-3xl font-bold leading-none">00</span>
+          <span class="text-xs mt-1 opacity-80">sec</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 min warning -->
+    <p id="timeWarning" style="display:none;" class="text-red-600 font-bold text-sm mt-1">⏰ Less than 5 minutes left!</p>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="flex gap-6 items-start justify-center flex-wrap">
+
+    <!-- Questions Card -->
+    <div id="examCard" class="w-full max-w-md p-8 bg-white/90 rounded-xl shadow-lg backdrop-blur-sm mb-6">
+
+      <!-- Question 1 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-700 text-center">
+          I wish I _____ those words. But now it's too late
+        </h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q1" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 flex items-center justify-center peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            Not having said
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q1" value="1" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 flex items-center justify-center peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            Have never said
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q1" value="2" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 flex items-center justify-center peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            Never said
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q1" value="3" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 flex items-center justify-center peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            Had never said
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 2 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-700 text-center">I _____ to the market yesterday.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q2" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            go
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q2" value="1" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            goes
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q2" value="2" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            went
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q2" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            going
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 3 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-700 text-center">She usually _____ tea in the morning.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q3" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            drink
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q3" value="1" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            drinks
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q3" value="2" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            drank
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q3" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            drinking
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 4 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-700 text-center">They _____ playing football when it started raining.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q4" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            was
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q4" value="1" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            were
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q4" value="2" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            is
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q4" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            be
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 5 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-700 text-center">I have _____ finished my homework.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q5" value="0" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            already
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q5" value="1" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            yet
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q5" value="2" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            still
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q5" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            just
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 6 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-800 text-center">They _____ already left when we arrived.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q6" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            has
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q6" value="1" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            have
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q6" value="2" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            had
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q6" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            will
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 7 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-800 text-center">If I _____ more time, I would travel around the world.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q7" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            have
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q7" value="1" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            had
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q7" value="2" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            will have
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q7" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            would have
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 8 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-800 text-center">He asked me if I _____ seen that movie before.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q8" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            has
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q8" value="1" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            have
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q8" value="2" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            had
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q8" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            will
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 9 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-800 text-center">By the time she arrived, we _____ waiting for two hours.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q9" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            have been
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q9" value="1" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            had been
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q9" value="2" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            were
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q9" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            will have been
+          </label>
+        </form>
+      </div>
+
+      <!-- Question 10 -->
+      <div class="question mb-4">
+        <h2 class="text-lg font-semibold mb-6 text-gray-800 text-center">She _____ English for five years before she moved to London.</h2>
+        <form class="space-y-3">
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q10" value="0" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            is studying
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q10" value="1" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            has studied
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q10" value="2" data-correct="true" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            had studied
+          </label>
+          <label class="flex items-center gap-3 p-3 border-2 border-transparent bg-gray-50 rounded-lg cursor-pointer hover:border-[#626B73] hover:bg-white transition-all duration-200">
+            <input type="radio" name="q10" value="3" class="peer hidden">
+            <span class="w-5 h-5 border-2 border-gray-300 rounded-sm flex-shrink-0 peer-checked:border-[#09637E] peer-checked:bg-[#09637E] transition-colors duration-200"></span>
+            studied
+          </label>
+        </form>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex justify-between mt-6 items-center">
+        <button id="prevBtn" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 transition font-medium">← Prev</button>
+        <div id="current-question" class="px-4 py-2 bg-[#09637E] text-white font-semibold rounded-lg text-sm">1 / 10</div>
+        <button id="markBtn" class="px-4 py-2 border border-yellow-400 rounded-lg text-yellow-600 hover:bg-yellow-50 transition font-medium">⚑ Mark</button>
+        <button id="nextBtn" class="px-4 py-2 bg-[#09637E] text-white rounded-lg hover:bg-[#074f66] transition font-medium">Next →</button>
+      </div>
+
+      <!-- Warning Message -->
+      <p id="warningMsg" style="display:none;" class="mt-4 text-center text-red-500 text-sm font-semibold bg-red-50 p-3 rounded-lg border border-red-200"></p>
+    </div>
+
+    <!-- Marked Questions Section -->
+    <div id="markedSection" style="display:none;" class="w-64 p-5 bg-white/90 rounded-xl shadow-lg backdrop-blur-sm mb-6">
+      <h3 class="text-base font-bold text-[#09637E] mb-3">⚑ Marked Questions</h3>
+      <div id="markedList" class="space-y-2"></div>
+    </div>
+
+  </div>
+
+  <!-- Result Card -->
+  <div id="resultCard" style="display:none;" class="w-full max-w-2xl mx-auto p-8 bg-white/90 rounded-xl shadow-lg backdrop-blur-sm mb-6">
+    <h2 class="text-2xl font-bold text-[#09637E] mb-2 text-center">Exam Finished! 🎉</h2>
+    <p id="scoreText" class="text-4xl font-bold text-[#022859] mb-6 text-center"></p>
+
+    <!-- Questions review -->
+    <div id="reviewList" class="space-y-4"></div>
+  </div>
+
+  <script>
+    // ============ DOM Elements ============
+    var progressBar  = document.getElementById("progressBar");
+    var indicator    = document.getElementById("questionIndicator");
+    var currentQuestionDisplay = document.getElementById("current-question");
+    var examCard     = document.getElementById("examCard");
+    var resultCard   = document.getElementById("resultCard");
+    var scoreText    = document.getElementById("scoreText");
+    var prevBtn      = document.getElementById("prevBtn");
+    var nextBtn      = document.getElementById("nextBtn");
+    var markBtn      = document.getElementById("markBtn");
+    var markedSection = document.getElementById("markedSection");
+    var markedList   = document.getElementById("markedList");
+    var warningMsg   = document.getElementById("warningMsg");
+    var timeWarning  = document.getElementById("timeWarning");
+    var timerBox     = document.getElementById("timerBox");
+    var topBar       = document.getElementById("topBar");
+    var reviewList   = document.getElementById("reviewList");
+
+    // ============ Questions ============
+    var ques = document.querySelectorAll(".question");
+
+    for (var i = 0; i < ques.length; i++) {
+      ques[i].style.display = "none";
+    }
+
+    // build order array
+    var order = [];
+    for (var i = 0; i < ques.length; i++) {
+      order.push(i);
+    }
+
+    // shuffle
+    for (var i = order.length - 1; i > 0; i--) {
+      var randomIndex = Math.floor(Math.random() * (i + 1));
+      var temp = order[i];
+      order[i] = order[randomIndex];
+      order[randomIndex] = temp;
+    }
+
+    var currentIndex  = 0;
+    var markedIndexes = [];
+    var fiveMinWarned = false;
+
+    ques[order[currentIndex]].style.display = "block";
+    ques[order[currentIndex]].classList.add("slide-in");
+    updateProgress();
+
+    // ============ Progress ============
+    function updateProgress() {
+      var progress = ((currentIndex + 1) / ques.length) * 100;
+      progressBar.style.width = progress + "%";
+      indicator.textContent = "Question " + (currentIndex + 1) + " of " + ques.length;
+      currentQuestionDisplay.textContent = (currentIndex + 1) + " / " + ques.length;
+      updateMarkBtn();
+    }
+
+    // ============ Mark Button ============
+    function updateMarkBtn() {
+      var qIndex = order[currentIndex];
+      var isMarked = false;
+      for (var i = 0; i < markedIndexes.length; i++) {
+        if (markedIndexes[i] === qIndex) { isMarked = true; break; }
+      }
+      if (isMarked) {
+        markBtn.style.borderColor = "#f59e0b";
+        markBtn.style.backgroundColor = "#fef3c7";
+        markBtn.style.color = "#b45309";
+      } else {
+        markBtn.style.borderColor = "";
+        markBtn.style.backgroundColor = "";
+        markBtn.style.color = "#ca8a04";
+      }
+    }
+
+    markBtn.addEventListener("click", function () {
+      var qIndex = order[currentIndex];
+      var alreadyMarked = false;
+      var foundAt = -1;
+      for (var i = 0; i < markedIndexes.length; i++) {
+        if (markedIndexes[i] === qIndex) { alreadyMarked = true; foundAt = i; break; }
+      }
+      if (alreadyMarked) {
+        markedIndexes.splice(foundAt, 1);
+      } else {
+        markedIndexes.push(qIndex);
+      }
+      updateMarkBtn();
+      renderMarkedList();
+    });
+
+    // remove from marked when user answers a question 
+    var allRadios = document.querySelectorAll("input[type=radio]");
+    for (var i = 0; i < allRadios.length; i++) {
+      allRadios[i].addEventListener("change", function () {
+        // get question index from radio name e.g. "q3" -> index 2
+        var name = this.name; // e.g. "q3"
+        var qIndex = parseInt(name.replace("q", "")) - 1; // 0-based
+
+        // remove from markedIndexes if found 
+        for (var j = 0; j < markedIndexes.length; j++) {
+          if (markedIndexes[j] === qIndex) {
+            markedIndexes.splice(j, 1);
+            break;
+          }
+        }
+        updateMarkBtn();
+        renderMarkedList();
+      });
+    }
+
+    // ============ Marked List ============
+    function renderMarkedList() {
+      markedList.textContent = "";
+      if (markedIndexes.length === 0) { markedSection.style.display = "none"; return; }
+      markedSection.style.display = "block";
+      for (var i = 0; i < markedIndexes.length; i++) {
+        var qIndex = markedIndexes[i];
+        var questionText = ques[qIndex].querySelector("h2").textContent.trim();
+        var item = document.createElement("div");
+        item.textContent = "Q" + (qIndex + 1) + ": " + questionText;
+        item.style.cursor = "pointer";
+        item.style.padding = "8px";
+        item.style.borderRadius = "8px";
+        item.style.backgroundColor = "#fef3c7";
+        item.style.color = "#92400e";
+        item.style.fontSize = "13px";
+        item.style.borderLeft = "3px solid #f59e0b";
+        item.addEventListener("click", goToMarked(qIndex));
+        markedList.append(item);
+      }
+    }
+
+    function goToMarked(qIndex) {
+      return function () {
+        for (var i = 0; i < order.length; i++) {
+          if (order[i] === qIndex) {
+            navigateTo(i);
+            break;
+          }
+        }
+      };
+    }
+
+    // ============ Animated Navigation ============
+    function navigateTo(newIndex) {
+      var currentQ = ques[order[currentIndex]];
+      currentQ.classList.add("slide-out");
+
+      setTimeout(function () {
+        currentQ.classList.remove("slide-out");
+        currentQ.style.display = "none";
+        currentIndex = newIndex;
+        var nextQ = ques[order[currentIndex]];
+        nextQ.style.display = "block";
+        nextQ.classList.add("slide-in");
+        setTimeout(function () { nextQ.classList.remove("slide-in"); }, 350);
+        warningMsg.style.display = "none";
+        updateProgress();
+      }, 280);
+    }
+
+    // ============ Navigation Buttons ============
+    nextBtn.addEventListener("click", function () {
+      var nextIndex = currentIndex + 1;
+
+      if (nextIndex < ques.length) {
+        navigateTo(nextIndex);
+      } else {
+        // check unanswered
+        var unanswered = [];
+        for (var i = 0; i < ques.length; i++) {
+          var answered = ques[i].querySelector("input[type=radio]:checked");
+          if (!answered) {
+            unanswered.push(i + 1);
+          }
+        }
+
+        if (unanswered.length > 0) {
+          var nums = "";
+          for (var i = 0; i < unanswered.length; i++) {
+            if (i === 0) { nums = "Q" + unanswered[i]; }
+            else { nums = nums + ", Q" + unanswered[i]; }
+          }
+          warningMsg.textContent = "⚠️ You have unanswered questions: " + nums;
+          warningMsg.style.display = "block";
+
+          // add unanswered questions to marked section 
+          for (var i = 0; i < unanswered.length; i++) {
+            var qIndex = unanswered[i] - 1; 
+            var alreadyMarked = false;
+            for (var j = 0; j < markedIndexes.length; j++) {
+              if (markedIndexes[j] === qIndex) { alreadyMarked = true; break; }
+            }
+            if (!alreadyMarked) {
+              markedIndexes.push(qIndex);
+            }
+          }
+          renderMarkedList();
+        } else {
+          warningMsg.style.display = "none";
+          showResult();
+        }
+      }
+    });
+
+    prevBtn.addEventListener("click", function () {
+      if (currentIndex === 0) return;
+      navigateTo(currentIndex - 1);
+    });
+
+    // ============ Timer ============
+    var totalSeconds = 30 * 60;
+
+    function addZero(num) {
+      if (num < 10) { return "0" + num; }
+      return String(num);
+    }
+
+    function updateTimerDisplay() {
+      var m = Math.floor(totalSeconds / 60);
+      var s = totalSeconds % 60;
+      document.getElementById("minutes").textContent = addZero(m);
+      document.getElementById("seconds").textContent = addZero(s);
+
+      // progress bar color change when time is low
+      if (totalSeconds <= 5 * 60 && totalSeconds > 2 * 60) {
+        progressBar.style.backgroundColor = "#f59e0b"; 
+        timerBox.style.backgroundColor = "#f59e0b";
+        if (!fiveMinWarned) {
+          timeWarning.style.display = "block";
+          fiveMinWarned = true;
+        }
+      }
+      if (totalSeconds <= 2 * 60) {
+        progressBar.style.backgroundColor = "#ef4444"; 
+        timerBox.style.backgroundColor = "#ef4444";
+        timerBox.classList.add("timer-warning");
+      }
+    }
+
+    updateTimerDisplay();
+
+    var timerInterval = setInterval(function () {
+      if (totalSeconds <= 0) {
+        clearInterval(timerInterval);
+        showResult();
+        return;
+      }
+      totalSeconds--;
+      updateTimerDisplay();
+    }, 1000);
+
+    // ============ Show Result ============
+    function showResult() {
+      clearInterval(timerInterval);
+
+      // prevent going back 
+      history.pushState(null, null, location.href);
+      window.addEventListener("popstate", function () {
+        history.pushState(null, null, location.href);
+      });
+
+      var score = 0;
+      var resultData = [];
+
+      // loop through all questions and collect data
+      for (var i = 0; i < ques.length; i++) {
+        var checkedInput = ques[i].querySelector("input[type=radio]:checked");
+        var correctInput = ques[i].querySelector("input[data-correct='true']");
+        var questionText = ques[i].querySelector("h2").textContent.trim();
+
+        var userAnswerText = "No answer";
+        var correctAnswerText = "";
+        var isCorrect = false;
+
+        // get correct answer text
+        if (correctInput) {
+          correctAnswerText = correctInput.parentElement.textContent.trim();
+        }
+
+        // get user answer text
+        if (checkedInput) {
+          userAnswerText = checkedInput.parentElement.textContent.trim();
+          if (checkedInput.dataset.correct === "true") {
+            isCorrect = true;
+            score++;
+          }
+        }
+
+        // push to resultData array 
+        resultData.push({
+          question: questionText,
+          userAnswer: userAnswerText,
+          correctAnswer: correctAnswerText,
+          correct: isCorrect
+        });
+      }
+
+      // save to localStorage 
+      localStorage.setItem("lastScore", score);
+      localStorage.setItem("lastTotal", ques.length);
+
+      // hide exam
+      examCard.style.display = "none";
+      markedSection.style.display = "none";
+      topBar.style.display = "none";
+      resultCard.style.display = "block";
+
+      scoreText.textContent = "Score: " + score + " / " + ques.length;
+
+      // render review 
+      reviewList.textContent = "";
+      for (var i = 0; i < resultData.length; i++) {
+        var item = resultData[i];
+
+        var card = document.createElement("div");
+        card.style.padding = "14px";
+        card.style.borderRadius = "10px";
+        card.style.borderLeft = "4px solid " + (item.correct ? "#22c55e" : "#ef4444");
+        card.style.backgroundColor = item.correct ? "#f0fdf4" : "#fef2f2";
+        card.style.marginBottom = "10px";
+
+        var qText = document.createElement("p");
+        qText.textContent = "Q" + (i + 1) + ": " + item.question;
+        qText.style.fontWeight = "bold";
+        qText.style.color = "#022859";
+        qText.style.marginBottom = "6px";
+
+        var userAns = document.createElement("p");
+        userAns.textContent = "Your answer: " + item.userAnswer;
+        userAns.style.color = item.correct ? "#15803d" : "#dc2626";
+        userAns.style.fontSize = "14px";
+
+        card.append(qText);
+        card.append(userAns);
+
+        if (!item.correct) {
+          var correctAns = document.createElement("p");
+          correctAns.textContent = "Correct answer: " + item.correctAnswer;
+          correctAns.style.color = "#15803d";
+          correctAns.style.fontSize = "14px";
+          card.append(correctAns);
+        }
+
+        reviewList.append(card);
+      }
+    }
+  </script>
+</body>
+</html>
